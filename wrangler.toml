@@ -4,8 +4,11 @@ compatibility_flags = ["nodejs_compat"]
 main = "./cloudflare-worker.ts"
 minify = true
 
+# 关闭 workers.dev 生产入口，只走自定义域
+workers_dev = false
+preview_urls = false
+
 # 静态资源配置
-# Cloudflare Workers Assets 用于服务静态文件
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
@@ -14,11 +17,9 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "moontvplus"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "954f6fb7-43ef-46d1-bd00-26c0ac66ac01"
 
-# 观影室的 Durable Object。
-# 单个 hub DO 装下所有房间：客户端是先建连、后 emit room:create/join，
-# 建连那一刻拿不到 roomId，所以没法按房间做 idFromName 路由。
+# 观影室的 Durable Object
 [[durable_objects.bindings]]
 name = "WATCH_ROOM"
 class_name = "WatchRoomHub"
@@ -27,16 +28,22 @@ class_name = "WatchRoomHub"
 tag = "v1"
 new_sqlite_classes = ["WatchRoomHub"]
 
-# 定时任务（对齐 vercel.json 的 "0 1 * * *"）。
-# 触发器要想生效，入口必须导出 scheduled —— 见 cloudflare-worker.ts。
 [triggers]
 crons = ["0 1 * * *"]
 
-# 注意：[vars] 必须留在文件最后。
-# cloudflare-deploy.yml 是用 `echo >> wrangler.toml` 追加环境变量的，
-# 追加的变量会落在文件末尾 —— 只有 [vars] 在最后它们才会进 [vars]。
+# 自定义域（chenwei.eu.cc，独立随机子域名）
+[[routes]]
+pattern = "mtv-7h3k9q2w.chenwei.eu.cc"
+custom_domain = true
+
 [vars]
 NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
-# cron 路由等任务真正结束再返回（CF 上不需要 Vercel 那套"先返回 202 再后台跑"）
 CRON_WAIT_FOR_COMPLETION = "true"
+NEXT_PUBLIC_STORAGE_TYPE = "d1"
+NEXT_PUBLIC_SITE_NAME = "MoonTVPlus"
+NEXT_PUBLIC_SEARCH_MAX_PAGE = "5"
+USERNAME = "admin"
+ENABLE_TVBOX_SUBSCRIBE = "true"
+SITE_BASE = "https://mtv-7h3k9q2w.chenwei.eu.cc"
+INIT_CONFIG = '{"cache_time": 7200, "api_site": {"joyflix_dyttzy": {"name": "JoyFlix｜电影天堂资源", "api": "http://caiji.dyttzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_gszy": {"name": "JoyFlix｜光速资源", "api": "https://api.guangsuapi.com/api.php/provide/vod", "detail": ""}, "joyflix_ruyi": {"name": "JoyFlix｜如意资源", "api": "http://cj.rycjapi.com/api.php/provide/vod", "detail": ""}, "joyflix_bfzy": {"name": "JoyFlix｜暴风资源", "api": "https://bfzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_tyyszy": {"name": "JoyFlix｜天涯资源", "api": "https://tyyszy.com/api.php/provide/vod", "detail": ""}, "joyflix_ffzy": {"name": "JoyFlix｜非凡影视", "api": "http://ffzy5.tv/api.php/provide/vod", "detail": ""}, "joyflix_zy360": {"name": "JoyFlix｜360资源", "api": "https://360zy.com/api.php/provide/vod", "detail": ""}, "joyflix_maotaizy": {"name": "JoyFlix｜茅台资源", "api": "https://caiji.maotaizy.cc/api.php/provide/vod", "detail": ""}, "joyflix_huyazy": {"name": "JoyFlix｜虎牙资源", "api": "https://www.huyaapi.com/api.php/provide/vod", "detail": ""}, "joyflix_jisu": {"name": "JoyFlix｜极速资源", "api": "https://jszyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_mdzy": {"name": "JoyFlix｜魔都资源", "api": "https://www.mdzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_zuid": {"name": "JoyFlix｜最大资源", "api": "https://api.zuidapi.com/api.php/provide/vod", "detail": ""}, "joyflix_yinghua": {"name": "JoyFlix｜樱花资源", "api": "https://m3u8.apiyhzy.com/api.php/provide/vod", "detail": ""}, "joyflix_wujin": {"name": "JoyFlix｜无尽资源", "api": "https://api.wujinapi.me/api.php/provide/vod", "detail": ""}, "joyflix_ikun": {"name": "JoyFlix｜iKun资源", "api": "https://ikunzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_lzi": {"name": "JoyFlix｜量子资源站", "api": "https://cj.lziapi.com/api.php/provide/vod", "detail": ""}, "joyflix_uk": {"name": "JoyFlix｜U酷资源", "api": "https://api.ukuapi88.com/api.php/provide/vod", "detail": ""}, "joyflix_kc": {"name": "JoyFlix｜快车资源", "api": "https://caiji.kuaichezy.org/api.php/provide/vod", "detail": ""}, "joyflix_sn": {"name": "JoyFlix｜索尼资源", "api": "https://suoniapi.com/api.php/provide/vod", "detail": ""}, "joyflix_maoyan": {"name": "JoyFlix｜猫眼资源", "api": "https://api.maoyanapi.top/api.php/provide/vod", "detail": ""}, "joyflix_sb": {"name": "JoyFlix｜速播资源", "api": "https://subocj.com/api.php/provide/vod", "detail": ""}, "joyflix_hn": {"name": "JoyFlix｜红牛资源", "api": "https://www.hongniuzy2.com/api.php/provide/vod", "detail": ""}, "joyflix_bdzy": {"name": "JoyFlix｜百度采集", "api": "https://api.apibdzy.com/api.php/provide/vod", "detail": ""}, "joyflix_sdzy": {"name": "JoyFlix｜闪电资源", "api": "https://xsd.sdzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_hhzy": {"name": "JoyFlix｜豪华资源", "api": "https://hhzyapi.com/api.php/provide/vod", "detail": ""}, "joyflix_modu": {"name": "JoyFlix｜魔都动漫", "api": "https://caiji.moduapi.cc/api.php/provide/vod", "detail": ""}, "官源蓝光": {"name": "💥官源蓝光💥", "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod/from/qq/?ac=list", "detail": ""}, "qc555": {"name": "💥龙马💥", "api": "http://jhysj.jiaheyy.top/api.php/provide/vod/?ac=list", "detail": ""}, "huangguo_duanju": {"name": "黄果短剧", "api": "https://api.bbhy.eu.cc/api.php/provide/vod", "detail": ""}, "ckzy": {"name": "CK资源", "api": "https://www.ckzy1.com/api.php/provide/vod", "detail": ""}, "jkun": {"name": "鸡坤资源", "api": "https://jkunzyapi.com/api.php/provide/vod", "detail": ""}, "souav": {"name": "SouAV资源", "api": "https://api.souavzy.vip/api.php/provide/vod", "detail": ""}, "155zy": {"name": "155资源", "api": "https://155api.com/api.php/provide/vod", "detail": ""}, "lsbzy": {"name": "老色逼资源", "api": "https://apilsbzy1.com/api.php/provide/vod", "detail": ""}, "hsck": {"name": "黄色仓库", "api": "https://hsckzy.vip/api.php/provide/vod", "detail": ""}, "yutu": {"name": "玉兔资源", "api": "https://yutuzy10.com/api.php/provide/vod", "detail": ""}, "naixx": {"name": "奶香香资源", "api": "https://naixxzy.com/api.php/provide/vod", "detail": ""}, "ddapi": {"name": "滴滴资源", "api": "https://api.ddapi.cc/api.php/provide/vod", "detail": ""}, "jingpin": {"name": "精品资源", "api": "https://www.jingpinx.com/api.php/provide/vod", "detail": ""}, "lajiao": {"name": "辣椒资源", "api": "https://apilj.com/api.php/provide/vod", "detail": ""}, "fanhao": {"name": "番号资源", "api": "http://fhapi9.com/api.php/provide/vod", "detail": ""}, "lebo": {"name": "乐播资源", "api": "https://lbapi9.com/api.php/provide/vod", "detail": ""}, "shayu": {"name": "鲨鱼资源", "api": "https://shayuapi.com/api.php/provide/vod", "detail": ""}, "aosika": {"name": "奥斯卡资源", "api": "http://aosikazy.com/api.php/provide/vod", "detail": ""}, "senlin": {"name": "森林资源", "api": "http://slapibf.com/api.php/provide/vod", "detail": ""}, "黄果优化1.py": {"name": "💥黄果优化1💥", "api": "https://api.bbhy.eu.cc/hg1/api.php/provide/vod", "detail": ""}, "爱蛋影视": {"name": "💞爱蛋影视💞", "api": "https://lovedan.net/api.php/provide/vod/", "detail": ""}, "鲨鱼影视": {"name": "💞鲨鱼影视💞", "api": "https://shayuzy5.com/api.php/provide/vod/", "detail": ""}, "鲨鱼资源": {"name": "💞鲨鱼资源💞", "api": "https://shayuzy1.com/api.php/provide/vod/", "detail": ""}, "桃花资源": {"name": "💞桃花资源💞", "api": "https://thzy1.me/api.php/provide/vod/", "detail": ""}, "fqzy资源": {"name": "💞国产资源💞", "api": "https://fqzy.me/api.php/provide/vod/?ac=list", "detail": ""}, "91888": {"name": "💞91麻豆💞", "api": "https://19q.cc/api.php/provide/vod", "detail": ""}, "ck百货": {"name": "👭ck百货👭", "api": "https://ckbh1.xyz/api.php/provide/vod/", "detail": ""}, "bhziyuan": {"name": "👭百花资源👭", "api": "https://bhziyuan.com/api.php/provide/vod/", "detail": ""}, "AVPHP": {"name": "👭搜AV资源👭", "api": "https://souavzy.net/api.php/provide/vod/", "detail": ""}, "ckzyCMS": {"name": "👭ckzy👭", "api": "https://ckzy.me/api.php/provide/vod", "detail": ""}, "aosikazy": {"name": "👭奥斯卡👭", "api": "https://aosikazy1.com/api.php/provide/vod/", "detail": ""}, "slapibfCMS": {"name": "👭森林资源👭", "api": "https://slapibf.com/api.php/provide/vod/", "detail": ""}, "xfzyCMS": {"name": "👭幸福资源👭", "api": "https://json.xingba222.com/api.php/provide/vod/", "detail": ""}, "jpwwCMS": {"name": "👭极品资源👭", "api": "https://jipinvip1.com/api.php/provide/vod/", "detail": ""}, "dddCMS": {"name": "👭豆豆资源👭", "api": "https://api.douapi.cc/api.php/provide/vod/", "detail": ""}, "huosuapi": {"name": "💞火速资源💞", "api": "https://api.huosuapi.cc/api.php/provide/vod/", "detail": ""}, "heiheizy": {"name": "💞嘿嘿资源💞", "api": "https://api.heiapi.cc/api.php/provide/vod/", "detail": ""}}}'
